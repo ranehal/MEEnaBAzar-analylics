@@ -268,24 +268,31 @@ async def main():
         categories = await scrape_categories(pages[0])
 
         # Scrape all hardcoded categories in parallel
-        sem = asyncio.Semaphore(PARALLEL_CATEGORIES)
+        # A page belongs to one category at a time: sharing it made one category navigate away while another was reading
+        free_pages = asyncio.Queue()
+        for pg in pages:
+            free_pages.put_nowait(pg)
+        db_lock = asyncio.Lock()  # SQLite allows one writer
         total_products = 0
         cats_with_products = 0
 
         async def scrape_one(idx, cat):
             nonlocal total_products, cats_with_products
-            async with sem:
+            page = await free_pages.get()
+            try:
                 try:
-                    page = pages[idx % len(pages)]
                     all_products = await scrape_products_in_category(page, cat['url'])
                     if all_products:
-                        await save_to_db(cat, all_products)
+                        async with db_lock:
+                            await save_to_db(cat, all_products)
                     total_products += len(all_products)
                     if all_products:
                         cats_with_products += 1
                     print(f"\n[Summary] Scraped {len(all_products)} products from {cat['name']}")
                 except Exception as cat_err:
                     print(f"[Category Error] {cat['name']}: {cat_err}")
+            finally:
+                free_pages.put_nowait(page)
 
         await asyncio.gather(*[scrape_one(idx, cat) for idx, cat in enumerate(categories)])
 

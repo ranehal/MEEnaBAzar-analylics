@@ -40,7 +40,7 @@ class PriceHistory(Base):
     
     product = relationship("Product", back_populates="price_history")
 
-engine = create_async_engine(DATABASE_URL, echo=False)
+engine = create_async_engine(DATABASE_URL, echo=False, connect_args={"timeout": 60})
 async_session = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
 async def init_db():
