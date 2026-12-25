@@ -3,6 +3,13 @@ import type { Density, WatchItem } from './types';
 
 export const CURRENCY = '৳';
 
+/** Did the price ever really move? At least 3% and 1 taka between low and high. */
+export const hasMoved = (min: number, max: number): boolean => max >= min * 1.03 && max - min >= 1;
+
+/** A price that never changed always equals its own minimum; that is not an all-time low. */
+export const isRealLow = (price: number, min: number, max: number): boolean =>
+  price > 0 && hasMoved(min, max) && price <= min * 1.005;
+
 export const fmtPrice = (n: number): string => {
   if (!isFinite(n)) return '—';
   return n >= 1000 ? n.toLocaleString('en-US', { maximumFractionDigits: 0 }) : n.toFixed(2);

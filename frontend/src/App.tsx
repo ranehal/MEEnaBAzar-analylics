@@ -6,7 +6,7 @@ import {
 import { getDataset, getProductHistory, toggleFavoriteApi } from './api';
 import type { Dataset, Density, HistoryPoint, Product, WatchItem } from './types';
 import {
-  CURRENCY, fmtChange, fmtPrice, PLACEHOLDER_IMG,
+  CURRENCY, fmtChange, fmtPrice, isRealLow, PLACEHOLDER_IMG,
   loadFavs, saveFavs, loadWatch, saveWatch, loadDensity, saveDensity, loadCompare, saveCompare,
 } from './utils';
 import Ticker from './components/Ticker';
@@ -193,7 +193,7 @@ export default function App() {
       if (!matchesCat) return false;
       if (!unitFilters.has(p.unit_type)) return false;
 
-      if (smartFilter === 'low') return p.unit_price <= p.min_price;
+      if (smartFilter === 'low') return isRealLow(p.unit_price, p.min_price, p.max_price);
       if (smartFilter === 'drop') return p.change < 0;
       if (smartFilter === 'great') return p.unit_price < p.avg_price * 0.9;
       if (smartFilter === 'wait') return p.unit_price > p.avg_price;
@@ -213,7 +213,7 @@ export default function App() {
   }, [products, search, selectedCategories, unitFilters, smartFilter, sortBy, sortOrder, favs]);
 
   const overview = useMemo(() => {
-    const atLow = products.filter((p) => p.unit_price <= p.min_price).length;
+    const atLow = products.filter((p) => isRealLow(p.unit_price, p.min_price, p.max_price)).length;
     const changes = products.filter((p) => isFinite(p.change)).map((p) => p.change);
     const avgChange = changes.length
       ? changes.reduce((a, b) => a + b, 0) / changes.length

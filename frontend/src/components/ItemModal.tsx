@@ -4,7 +4,7 @@ import {
 } from 'recharts';
 import { Bell, Heart, BellRing } from 'lucide-react';
 import type { HistoryPoint, PriceKey, Product } from '../types';
-import { CURRENCY, fmtChange, fmtDate, fmtPrice } from '../utils';
+import { CURRENCY, fmtChange, fmtDate, fmtPrice, hasMoved, isRealLow } from '../utils';
 
 export type RangeKey = '7d' | '30d' | '90d' | '6m' | '1y' | 'all';
 
@@ -90,7 +90,8 @@ export default function ItemModal({
 
     let suggestion = 'HOLDING';
     let sugClass = 'flat';
-    if (current <= min) { suggestion = 'ALL TIME LOW'; sugClass = 'great'; }
+    if (!hasMoved(min, max)) { suggestion = 'PRICE UNCHANGED'; }
+    else if (isRealLow(current, min, max)) { suggestion = 'ALL TIME LOW'; sugClass = 'great'; }
     else if (current > avg * 1.1) { suggestion = 'WAIT FOR DROP'; sugClass = 'wait'; }
     else if (current < avg * 0.95) { suggestion = 'GREAT DEAL'; sugClass = 'great'; }
     else { suggestion = 'AVERAGE PRICE'; sugClass = 'flat'; }
