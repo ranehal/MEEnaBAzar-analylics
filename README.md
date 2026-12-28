@@ -4,21 +4,33 @@ Meena Bazar online grocery scraper, SQLite database engine, and interactive fron
 
 ---
 
-## 🌐 Dashboard & Live Preview
+<!-- launch -->
+## 🎬 Launch film
 
-![Dashboard Preview](screenshots/dashboard.png)
+<p align="center">
+  <a href="https://ranehal.github.io/MEEnaBAzar-analylics/launch.mp4"><img src=".github/media/launch.gif" width="100%" alt="MEENAtracker launch film, silent preview. Select it to open the full film with sound."></a>
+</p>
 
----
+<p align="center">
+  <b><a href="https://ranehal.github.io/MEEnaBAzar-analylics/">Open the live dashboard</a></b> ·
+  <a href="https://ranehal.github.io/MEEnaBAzar-analylics/launch.mp4">Watch the full film with sound</a> (1080p, 20 s) ·
+  <a href=".github/media/SPEC.md">Read the film spec</a>
+</p>
 
-## 📈 Price History & Historical Analytics
+The camera rides one papaya price line through 45 real prices.
 
-![Price History & Charts](screenshots/price_history.png)
+## 🌐 The dashboard
 
----
+<table>
+  <tr>
+    <td width="76%"><a href="https://ranehal.github.io/MEEnaBAzar-analylics/"><img src=".github/media/launch-desktop.jpg" alt="MEENAtracker on a desktop screen"></a></td>
+    <td width="24%"><a href="https://ranehal.github.io/MEEnaBAzar-analylics/"><img src=".github/media/launch-phone.jpg" alt="MEENAtracker on a phone"></a></td>
+  </tr>
+</table>
 
-## 🔍 Features & Interactive Exploration
+A flat market terminal. Cards load 120 at a time. It adapts to desktop, tablet and phone.
 
-![Features & Category View](screenshots/features.png)
+In the data behind the film (25 March 2026 to 26 December 2026): **9,425** products, **2,202** with a price that moved, **220** at a real low. A price counts as a low only if it has been at least 3% and ৳1 higher before.
 
 ---
 
