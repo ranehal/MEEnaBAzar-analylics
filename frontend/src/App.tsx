@@ -18,6 +18,7 @@ import ItemModal from './components/ItemModal';
 import CompareModal from './components/CompareModal';
 import './App.css';
 
+const PAGE = 120;
 const UNIT_TYPES = ['kg', 'ltr', 'piece'];
 
 type SortKey = 'name' | 'unit_price' | 'actual_price' | 'change';
@@ -211,6 +212,17 @@ export default function App() {
 
     return result;
   }, [products, search, selectedCategories, unitFilters, smartFilter, sortBy, sortOrder, favs]);
+
+  // 9,400 cards at once were 170,000 DOM nodes; add a page whenever the end comes near
+  const [shown, setShown] = useState(PAGE);
+  const [lastList, setLastList] = useState(filtered);
+  if (lastList !== filtered) { setLastList(filtered); setShown(PAGE); }
+  const moreRef = useCallback((el: HTMLDivElement | null) => {
+    if (!el) return;
+    const io = new IntersectionObserver((e) => { if (e[0].isIntersecting) setShown((n) => n + PAGE); }, { rootMargin: '1200px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const overview = useMemo(() => {
     const atLow = products.filter((p) => isRealLow(p.unit_price, p.min_price, p.max_price)).length;
@@ -434,7 +446,7 @@ export default function App() {
 
         <div className="product-grid-container">
           <div className="product-grid">
-            {filtered.map((product) => {
+            {filtered.slice(0, shown).map((product) => {
               const isSelected = compareIds.includes(product.id);
               const target = watchMap.get(product.id);
               const alertHit = target !== undefined && product.unit_price <= target;
@@ -464,9 +476,7 @@ export default function App() {
                       <Sparkline points={product.history}
                         color={product.change <= 0 ? 'var(--mint)' : 'var(--ember)'} />
                     ) : (
-                      <Sparkline
-                        points={[[0, product.unit_price * 1.02, product.actual_price * 1.02], [1, product.unit_price, product.actual_price]]}
-                        color="var(--dim)" fill={false} width={80} height={16} />
+                      <span className="no-history">one price so far</span>
                     )}
                   </div>
 
@@ -489,6 +499,7 @@ export default function App() {
               );
             })}
           </div>
+          {shown < filtered.length && <div key={shown} ref={moreRef} className="grid-more" />}
           {filtered.length === 0 && (
             <div className="empty-state">
               <Flame size={30} />
