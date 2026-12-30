@@ -61,6 +61,7 @@ export default function App() {
     getDataset()
       .then((ds) => {
         setDataset(ds);
+        if (ds.mode === 'static') window.meenaData = ds; // god-kit.js reads this instead of downloading it again
         setFavs((prev) => {
           const merged = new Set(prev);
           ds.products.forEach((p) => {
@@ -83,6 +84,14 @@ export default function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  // god-kit.js decides which items have no photo; filter again when that changes
+  const [photoTick, setPhotoTick] = useState(0);
+  useEffect(() => {
+    const again = () => setPhotoTick((n) => n + 1);
+    document.addEventListener('godkit:pictures', again);
+    return () => document.removeEventListener('godkit:pictures', again);
   }, []);
 
   const products = useMemo(() => dataset?.products ?? [], [dataset]);
@@ -144,6 +153,7 @@ export default function App() {
   };
 
   const openProduct = async (p: Product) => {
+    if (window.GodKit && window.meenaData) { window.GodKit.open(p.id, filtered.map((x) => x.id)); return; }
     setSelectedProduct(p);
     setSelectedHistory([]);
     if (!dataset) return;
@@ -179,6 +189,7 @@ export default function App() {
 
   const filtered = useMemo(() => {
     let result = products.filter((p) => {
+      if (window.GodKit?.hidden(p.image_url)) return false;
       if (search && !p.name.toLowerCase().includes(search.toLowerCase())) return false;
 
       let matchesCat = true;
@@ -211,7 +222,8 @@ export default function App() {
     });
 
     return result;
-  }, [products, search, selectedCategories, unitFilters, smartFilter, sortBy, sortOrder, favs]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [products, search, selectedCategories, unitFilters, smartFilter, sortBy, sortOrder, favs, photoTick]);
 
   // 9,400 cards at once were 170,000 DOM nodes; add a page whenever the end comes near
   const [shown, setShown] = useState(PAGE);

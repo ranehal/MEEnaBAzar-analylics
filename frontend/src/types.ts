@@ -5,6 +5,13 @@ export interface Category {
   is_custom?: boolean;
 }
 
+declare global {
+  interface Window {
+    meenaData?: Dataset;
+    GodKit?: { open(id: number, ids: number[]): void; hidden(photo: string): boolean };
+  }
+}
+
 export interface Product {
   id: number;
   category_id: number;

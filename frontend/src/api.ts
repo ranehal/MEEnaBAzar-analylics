@@ -30,6 +30,8 @@ export async function getDataset(): Promise<Dataset> {
 
   const load = async (): Promise<Dataset> => {
     try {
+      // The public page has no backend: asking for one cost every visitor up to 1.2 s
+      if (!importMeta.env?.VITE_API_BASE && !/^(localhost|127\.)/.test(location.hostname)) throw new Error('static page');
       const catRes = await fetchWithTimeout(`${API_BASE}/categories`, 1200);
       if (!catRes.ok) throw new Error('live api unavailable');
       const categories = await catRes.json();
