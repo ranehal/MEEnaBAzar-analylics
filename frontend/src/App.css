@@ -256,7 +256,7 @@ input, select { font-family: inherit; }
   background: var(--ink);
   flex-wrap: wrap;
 }
-.ov-chip { display: flex; flex-direction: column; gap: 0.15rem; min-width: 92px; }
+.ov-chip { display: flex; flex-direction: column; gap: 0.15rem; min-width: 92px; min-height: 45.4px; /* the web font's height, so nothing moves when it arrives */ }
 .ov-label { font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
 .ov-value { font-family: var(--font-data); font-size: 1.15rem; font-weight: 700; color: var(--paper); }
 .ov-value.mint { color: var(--mint); }
